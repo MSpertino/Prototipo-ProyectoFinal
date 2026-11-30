@@ -1,7 +1,7 @@
 import { renderAdminView } from './roles/administrador/index.js';
 import { renderDriverView } from './roles/chofer/index.js';
 import { renderAiModal } from './modulos/ia/index.js';
-import { addViaje, addComprobante, cancelarViaje, finalizarViaje, findViaje } from './data/store.js';
+import { addViaje, cancelarViaje, finalizarViaje, findViaje } from './data/store.js';
 
 const app = document.querySelector('#app');
 const toastElement = document.querySelector('#toast');
