@@ -1,37 +1,42 @@
 # Transporte JP Zampa — prototipo interactivo
 
-Prototipo navegable para la presentación del Proyecto Final. Es una versión local, sin backend, enfocada en las dos vistas solicitadas:
+Prototipo navegable para la presentación del Proyecto Final. Es una demo local en JavaScript vanilla, sin backend ni base de datos. El sistema final previsto utiliza Angular, NestJS y MySQL.
 
-- Administrador: resumen operativo, recorridos, vehículos, choferes, alertas y alta de recorridos.
-- Chofer: jornada, recorrido asignado, checklist de salida, avisos, inicio/finalización y reporte de incidentes.
-- La vista del chofer está optimizada como aplicación móvil: en escritorio se muestra dentro de un ancho tipo celular y en teléfonos ocupa todo el ancho disponible.
-- La vista del chofer tiene tres accesos inferiores: Inicio, Recorrido y Checklist.
-- La IA está disponible desde Inicio mediante el asistente “IA JP Zampa”, con respuestas orientativas y consultas libres.
+## Roles
 
-## Organización del código
+- **Administrador**: gestiona viajes, comprobantes, alertas, mantenimiento y operaciones administrativas.
+- **Chofer**: consulta sus viajes, historial, liquidaciones, perfil y notificaciones. La vista es de solo lectura.
 
-- `app.js`: navegación, autenticación, sesión y eventos generales.
-- `roles/administrador/`: pantallas y componentes propios del Administrador.
-- `roles/chofer/`: pantallas móviles y navegación inferior del Chofer.
-- `modulos/ia/`: tarjeta y modal conversacional del asistente IA.
-- Login: primero se selecciona el perfil y luego aparece únicamente el formulario correspondiente para Administrador o Chofer.
+El login usa un único formulario: un email ingresa como Administrador y un legajo numérico como Chofer.
 
-## Cómo iniciar el servidor
+Credenciales demo:
 
-Desde esta carpeta ejecutá:
+- Administrador: `juan.zampa@jpzampa.com` / `jpzampa2026`
+- Chofer: `1042` / `jpzampa2026`
+
+## Organización
+
+- `app.js`: autenticación, navegación, sesión y eventos generales.
+- `data/store.js`: dataset en memoria y reglas del prototipo.
+- `roles/administrador/`: pantallas del Administrador.
+- `roles/chofer/`: pantallas móviles de consulta del Chofer.
+- `modulos/ia/`: asistente IA simulado para el Administrador.
+- `docs/`: documentación final y referencias visuales.
+
+## Cómo iniciar
 
 ```bash
 npm start
 ```
 
-Después abrí [http://localhost:5173](http://localhost:5173). No conviene abrir `index.html` directamente como `file://`, porque los módulos separados necesitan cargarse desde un servidor HTTP.
+Abrir [http://localhost:5173](http://localhost:5173). No abrir `index.html` con `file://`, porque los módulos ES necesitan un servidor HTTP.
 
-## Flujo sugerido para la presentación
+## Guion breve de demo
 
-1. Seleccionar Administrador o Chofer en la pantalla inicial.
-2. Ingresar con el formulario del perfil elegido.
-3. En Administrador, mostrar el resumen y entrar en Recorridos, Vehículos y Choferes.
-4. Cambiar a vista Chofer, completar el checklist, iniciar y finalizar el recorrido.
-5. Mostrar el modal de “Reportar incidente” y el panel de notificaciones.
+1. Ingresar como Administrador.
+2. Consultar el dashboard, viajes, alertas y mantenimiento.
+3. Abrir Gestión de viajes y revisar el alta de un nuevo viaje.
+4. Cerrar sesión desde el menú del perfil.
+5. Ingresar como Chofer y consultar Viajes, Historial, Perfil y Notificaciones.
 
-El archivo `documentacion.pdf` es una copia local de la última entrega usada como referencia durante el armado del prototipo.
+La fuente principal de requisitos es `docs/documentacion.pdf`; las referencias visuales están en `docs/prototipo-administrador.pdf` y `docs/prototipo-chofer.pdf`.
