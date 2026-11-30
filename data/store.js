@@ -1,52 +1,75 @@
-export const store = {
-  viajes: [
-    { id: 'V-1042', ruta: 'Rosario → Timbúes', camion: 'AB123CD', rentabilidad: 210000, iev: 94, estado: 'finalizado' },
-    { id: 'V-1041', ruta: 'Pergamino → San Lorenzo', camion: 'EF456GH', rentabilidad: null, iev: null, estado: 'en curso', chofer: 'Lucía Fernández' },
-    { id: 'V-1040', ruta: 'Casilda → P. Gral. San Martín', camion: 'IJ789KL', rentabilidad: -18400, iev: 32, estado: 'finalizado' },
+export const PRECIO_GASOIL_LT = 1_250;
+const IVA = 1.21;
+
+const seed = {
+  choferes: [
+    { id: 'CH-1042', legajo: '1042', nombre: 'Carlos Gómez', camion: 'AB123CD', dni: '38.452.190', licencia: 'ARG-38452190-B', telefono: '+54 9 341 582-9011' },
+    { id: 'CH-1051', legajo: '1051', nombre: 'Martín Pérez', camion: 'EF456GH' },
+    { id: 'CH-1067', legajo: '1067', nombre: 'Esteban Silva', camion: 'IJ789KL' },
+    { id: 'CH-1033', legajo: '1033', nombre: 'Lucas Ramírez', camion: null },
   ],
   camiones: [
-    { patente: 'AB123CD', modelo: 'Scania R450', kilometraje: 184200, proximoService: 185000, estado: 'En ruta' },
-    { patente: 'EF456GH', modelo: 'Mercedes-Benz Actros', kilometraje: 96200, proximoService: 98000, estado: 'Disponible' },
-    { patente: 'IJ789KL', modelo: 'Volvo FH 540', kilometraje: 241500, proximoService: 242000, estado: 'Mantenimiento' },
+    { patente: 'AB123CD', modelo: 'Scania R450', kmActual: 298500, kilometraje: 298500, kmUltimoService: 288500, intervaloKmService: 11000, consumoPromedioLtsKm: 0.32, estado: 'En ruta' },
+    { patente: 'EF456GH', modelo: 'Volvo FH420', kmActual: 345200, kilometraje: 345200, kmUltimoService: 335000, intervaloKmService: 10000, consumoPromedioLtsKm: 0.34, estado: 'Disponible' },
+    { patente: 'IJ789KL', modelo: 'Mercedes Axor', kmActual: 212000, kilometraje: 212000, kmUltimoService: 201550, intervaloKmService: 10500, consumoPromedioLtsKm: 0.31, estado: 'Disponible' },
   ],
-  choferes: [
-    { nombre: 'Juan García', legajo: '1042', camion: 'AB123CD' },
-    { nombre: 'Lucía Fernández', legajo: '1088', camion: 'EF456GH' },
-  ],
-  cheques: [
-    { numero: '#4521', vencimiento: 'en 2 días', estado: 'Pendiente' },
-    { numero: '#4518', vencimiento: 'en 5 días', estado: 'Pendiente' },
+  clientes: [{ id: 'CLI-1', nombre: 'ACA Timbúes' }, { id: 'CLI-2', nombre: 'Bunge Argentina' }, { id: 'CLI-3', nombre: 'Vicentín S.A.I.C.' }],
+  proveedores: [{ id: 'PROV-1', nombre: 'YPF Autopista', cuit: '30-54668997-9' }, { id: 'PROV-2', nombre: 'Taller Mecánico San Antón', cuit: null }],
+  viajes: [
+    { id: 'V-104', numero: '104', origen: 'Rosario', destino: 'Timbúes', ruta: 'Rosario → Timbúes', chofer: 'Carlos Gómez', camion: 'AB123CD', cliente: 'ACA Timbúes', tarifaAcordada: 850000, distanciaEstimadaKm: 65, estado: 'planificado', fecha: '2026-11-30', comprobanteIds: [] },
+    { id: 'V-103', numero: '103', origen: 'P. Gral. San Martín', destino: 'San Lorenzo', ruta: 'P. Gral. San Martín → San Lorenzo', chofer: 'Carlos Gómez', camion: 'AB123CD', cliente: 'Bunge Argentina', tarifaAcordada: 720000, distanciaEstimadaKm: 48, estado: 'planificado', fecha: '2026-12-01', comprobanteIds: [] },
+    { id: 'V-102', numero: '102', origen: 'Rosario', destino: 'Puerto San Martín', ruta: 'Rosario → Puerto San Martín', chofer: 'Carlos Gómez', camion: 'AB123CD', cliente: 'ACA Timbúes', tarifaAcordada: 800000, distanciaEstimadaKm: 70, estado: 'en_curso', fecha: '2026-11-27', comprobanteIds: [] },
+    { id: 'V-098', numero: '098', origen: 'Casilda', destino: 'Rosario', ruta: 'Casilda → Rosario', chofer: 'Esteban Silva', camion: 'IJ789KL', cliente: 'Vicentín S.A.I.C.', tarifaAcordada: 640000, distanciaEstimadaKm: 100, consumoEstimado: 28, consumoReal: 42, distanciaReal: 150, estado: 'finalizado', fecha: '2026-11-20', iev: 32, rentabilidad: -18400, comprobanteIds: [] },
+    { id: 'V-095', numero: '095', origen: 'Rosario', destino: 'Timbúes', ruta: 'Rosario → Timbúes', chofer: 'Martín Pérez', camion: 'EF456GH', cliente: 'Bunge Argentina', tarifaAcordada: 780000, distanciaEstimadaKm: 65, consumoEstimado: 22, consumoReal: 22, distanciaReal: 65, estado: 'liquidado', fecha: '2026-11-18', iev: 94, rentabilidad: 310000, liquidacionEstado: 'pagada', comprobanteIds: [] },
+    { id: 'V-091', numero: '091', origen: 'Venado Tuerto', destino: 'San Nicolás', ruta: 'Venado Tuerto → San Nicolás', chofer: 'Lucas Ramírez', camion: 'AB123CD', cliente: 'Vicentín S.A.I.C.', tarifaAcordada: 900000, distanciaEstimadaKm: 210, consumoEstimado: 67, consumoReal: 70, distanciaReal: 215, estado: 'liquidado', fecha: '2026-11-12', iev: 87, rentabilidad: 365000, liquidacionEstado: 'pagada', comprobanteIds: [] },
   ],
   comprobantes: [],
+  cheques: [
+    { numero: '#4521', tipo: 'recibido', clienteProveedor: 'ACA Timbúes', monto: 450000, fechaVencimiento: '2026-12-02', estado: 'en_cartera' },
+    { numero: '#4523', tipo: 'emitido', clienteProveedor: 'Taller Mecánico San Antón', monto: 320000, fechaVencimiento: '2026-12-20', estado: 'en_cartera' },
+    { numero: '#4525', tipo: 'recibido', clienteProveedor: 'Bunge Argentina', monto: 750000, fechaVencimiento: '2027-01-15', estado: 'en_cartera' },
+    { numero: '#4532', tipo: 'recibido', clienteProveedor: 'Vicentín S.A.I.C.', monto: 1250000, fechaVencimiento: '2027-02-10', estado: 'en_cartera' },
+  ],
+  facturas: [
+    { id: 'F-095', cliente: 'Bunge Argentina', viajeId: 'V-095', monto: 780000, fechaVencimiento: '2026-11-25', estado: 'vencida' },
+    { id: 'F-091', cliente: 'Vicentín S.A.I.C.', viajeId: 'V-091', monto: 900000, fechaVencimiento: '2026-12-20', estado: 'pendiente' },
+  ],
+  liquidaciones: [
+    { id: 'L-095', viajeId: 'V-095', chofer: 'Martín Pérez', monto: 128926, estado: 'pagada' },
+    { id: 'L-091', viajeId: 'V-091', chofer: 'Lucas Ramírez', monto: 148760, estado: 'pagada' },
+  ],
+  notificaciones: [],
 };
 
-export function addViaje(viaje) {
-  store.viajes.unshift({ id: `V-${1043 + store.viajes.length}`, estado: 'programado', iev: null, rentabilidad: null, ...viaje });
-}
+export const store = structuredClone(seed);
 
-export function addComprobante(comprobante) {
-  store.comprobantes.push({ id: `C-${store.comprobantes.length + 1}`, fecha: new Date().toISOString(), ...comprobante });
-}
+export function consumoEstimado(viaje) { const camion = findCamion(viaje.camion); return Number((viaje.distanciaEstimadaKm * camion.consumoPromedioLtsKm).toFixed(2)); }
+export function calcularIev(consumoReal, consumoEst, distanciaReal, distanciaEst) { const consumo = Math.max(0, (consumoReal - consumoEst) / consumoEst * 50); const distancia = Math.max(0, (distanciaReal - distanciaEst) / distanciaEst * 50); return Math.max(0, Math.min(100, Math.round(100 - consumo - distancia))); }
+export function clasificarIev(iev) { return iev >= 80 ? 'Favorable' : iev >= 60 ? 'Aceptable' : iev >= 40 ? 'Requiere revisión' : 'Crítico'; }
+export function calcularLiquidacion(tarifa) { return Number((tarifa / IVA * 0.20).toFixed(2)); }
+export function tarifaNeta(tarifa) { return Number((tarifa / IVA).toFixed(2)); }
+export function calcularRentabilidadProyectada(viaje) { return tarifaNeta(viaje.tarifaAcordada) - consumoEstimado(viaje) * PRECIO_GASOIL_LT; }
+export function calcularRentabilidadReal(viaje) { const gastos = store.comprobantes.filter(c => c.viajeId === viaje.id && c.estado === 'validado').reduce((sum, c) => sum + c.monto, 0); return tarifaNeta(viaje.tarifaAcordada) - gastos - calcularLiquidacion(viaje.tarifaAcordada); }
+export function kmRestantes(camion) { return camion.kmUltimoService + camion.intervaloKmService - camion.kmActual; }
+export function serviceProximo(camion) { return kmRestantes(camion) <= 1000; }
+export function estadoFactura(factura, hoy = new Date()) { if (factura.estado === 'cobrada') return 'cobrada'; return new Date(`${factura.fechaVencimiento}T23:59:59`) < hoy ? 'vencida' : 'pendiente'; }
+export function estadoCuenta(cliente) { return store.facturas.some(f => f.cliente === cliente && estadoFactura(f) === 'vencida') ? 'Moroso' : 'Al día'; }
 
-export function findViaje(id) {
-  return store.viajes.find(viaje => viaje.id === id);
-}
-
-export function cancelarViaje(id) {
-  const viaje = findViaje(id);
-  if (viaje) viaje.estado = 'cancelado';
-}
-
-export function finalizarViaje(id, datos) {
-  const viaje = findViaje(id);
-  if (!viaje) return;
-  Object.assign(viaje, datos, { estado: 'finalizado', iev: datos.iev ?? 88, rentabilidad: datos.rentabilidad ?? 165500 });
-}
-
-export function serviceProximo(camion) {
-  return camion.proximoService - camion.kilometraje <= 1000;
-}
-
-export function formatMoney(value) {
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value);
-}
+export function findViaje(id) { return store.viajes.find(v => v.id === id); }
+export function findCamion(patente) { return store.camiones.find(c => c.patente === patente); }
+export function addViaje(datos) { if (!(Number(datos.tarifa) > 0)) throw new Error('La tarifa acordada debe ser mayor a cero.'); const numero = String(Math.max(...store.viajes.map(v => Number(v.numero))) + 1).padStart(3, '0'); const viaje = { id: `V-${numero}`, numero, estado: 'planificado', comprobanteIds: [], tarifaAcordada: Number(datos.tarifa), distanciaEstimadaKm: Number(datos.distancia), ...datos }; viaje.rentabilidadProyectada = calcularRentabilidadProyectada(viaje); store.viajes.unshift(viaje); store.notificaciones.push({ id: `N-${Date.now()}`, tipo: 'asignacion_viaje', viajeId: viaje.id, chofer: viaje.chofer, leida: false }); return viaje; }
+export function iniciarViaje(id) { const viaje = findViaje(id); if (!viaje || viaje.estado !== 'planificado') throw new Error('Solo se puede iniciar un viaje planificado.'); viaje.estado = 'en_curso'; return viaje; }
+export function cargarComprobante(datos) { const viaje = findViaje(datos.viajeId); if (viaje && !['en_curso', 'finalizado'].includes(viaje.estado)) throw new Error('El comprobante debe asociarse a un viaje en curso.'); const proveedor = ensureProveedor(datos.proveedor, datos.cuit); const comprobante = { id: `C-${store.comprobantes.length + 1}`, estado: 'pendiente', tipo: 'ticket_gasoil', fecha: new Date().toISOString().slice(0, 10), monto: Number(datos.monto), proveedorId: proveedor.id, ...datos }; store.comprobantes.push(comprobante); if (viaje) { viaje.comprobanteIds ??= []; viaje.comprobanteIds.push(comprobante.id); } return comprobante; }
+export function validarComprobante(id) { const comprobante = store.comprobantes.find(c => c.id === id); if (!comprobante) throw new Error('Comprobante inexistente.'); comprobante.estado = 'validado'; return comprobante; }
+export function finalizarViaje(id, datos) { const viaje = findViaje(id); if (!viaje || viaje.estado !== 'en_curso') throw new Error('Solo se puede finalizar un viaje en curso.'); const comprobantes = store.comprobantes.filter(c => c.viajeId === id); if (comprobantes.some(c => c.estado !== 'validado')) throw new Error('Todos los comprobantes deben estar validados antes de finalizar.'); const consumoEst = consumoEstimado(viaje); viaje.consumoEstimado = consumoEst; viaje.consumoReal = Number(datos.combustible); viaje.distanciaReal = Number(datos.distanciaReal); viaje.iev = calcularIev(viaje.consumoReal, consumoEst, viaje.distanciaReal, viaje.distanciaEstimadaKm); viaje.ievClasificacion = clasificarIev(viaje.iev); viaje.estado = 'finalizado'; viaje.finalizadoEn = datos.finalizadoEn || new Date().toISOString(); viaje.rentabilidad = calcularRentabilidadReal(viaje); viaje.liquidacionEstado = 'pendiente'; viaje.montoLiquidado = calcularLiquidacion(viaje.tarifaAcordada); store.liquidaciones.push({ id: `L-${viaje.numero}`, viajeId: viaje.id, chofer: viaje.chofer, monto: viaje.montoLiquidado, estado: 'pendiente' }); const camion = findCamion(viaje.camion); camion.kmActual += viaje.distanciaReal; camion.kilometraje = camion.kmActual; store.facturas.push({ id: `F-${viaje.numero}`, cliente: viaje.cliente, viajeId: viaje.id, monto: viaje.tarifaAcordada, fechaVencimiento: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), estado: 'pendiente' }); return viaje; }
+export function cancelarViaje(id, motivo = 'Cancelado por el Administrador') { const viaje = findViaje(id); if (!viaje || !['planificado', 'en_curso'].includes(viaje.estado)) throw new Error('El viaje no puede cancelarse en su estado actual.'); if (!motivo.trim()) throw new Error('El motivo de cancelación es obligatorio.'); viaje.estado = 'cancelado'; viaje.motivoCancelacion = motivo; return viaje; }
+export function registrarPagoLiquidacion(id) { const liquidacion = store.liquidaciones.find(l => l.id === id); if (!liquidacion) throw new Error('Liquidación inexistente.'); liquidacion.estado = 'pagada'; const viaje = findViaje(liquidacion.viajeId); if (viaje) { viaje.liquidacionEstado = 'pagada'; viaje.estado = 'liquidado'; } return liquidacion; }
+export function registrarCheque(datos) { const cheque = { ...datos, estado: 'en_cartera' }; store.cheques.push(cheque); return cheque; }
+export function confirmarCheque(numero, estado = 'cobrado') { const cheque = store.cheques.find(c => c.numero === numero); if (!cheque || !['cobrado', 'pagado'].includes(estado)) throw new Error('Estado de cheque inválido.'); cheque.estado = estado; return cheque; }
+export function rechazarCheque(numero, motivo) { const cheque = store.cheques.find(c => c.numero === numero); if (!cheque || !motivo?.trim()) throw new Error('El motivo de rechazo es obligatorio.'); cheque.estado = 'rechazado'; cheque.motivoRechazo = motivo; return cheque; }
+export function registrarService(patente, datos) { const camion = findCamion(patente); if (!camion) throw new Error('Camión inexistente.'); camion.kmUltimoService = camion.kmActual; if (datos.kmActual != null) camion.kmUltimoService = Number(datos.kmActual); camion.fechaUltimoService = datos.fecha || new Date().toISOString().slice(0, 10); return camion; }
+export function registrarCobroFactura(id) { const factura = store.facturas.find(f => f.id === id); if (!factura) throw new Error('Factura inexistente.'); factura.estado = 'cobrada'; return factura; }
+export function reiniciarDemo() { for (const key of Object.keys(seed)) store[key] = structuredClone(seed[key]); return store; }
+export function alertas() { return [...store.viajes.filter(v => v.iev != null && v.iev < 40).map(v => ({ nivel: 'Urgente', tipo: 'iev', viajeId: v.id })), ...store.comprobantes.filter(c => c.estado === 'rechazado').map(c => ({ nivel: 'Urgente', tipo: 'comprobante', comprobanteId: c.id })), ...store.camiones.filter(serviceProximo).map(c => ({ nivel: 'Preventiva', tipo: 'service', patente: c.patente }))]; }
+function ensureProveedor(nombre, cuit) { let proveedor = store.proveedores.find(p => p.cuit === cuit); if (!proveedor) { proveedor = { id: `PROV-${store.proveedores.length + 1}`, nombre, cuit }; store.proveedores.push(proveedor); } return proveedor; }
+export function formatMoney(value = 0) { return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value); }
