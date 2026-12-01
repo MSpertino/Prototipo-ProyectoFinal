@@ -13,6 +13,8 @@ function render() { if (!state.authenticated) { renderLogin(); return; } const a
 function toast(message) { toastElement.textContent = message; toastElement.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer = setTimeout(() => toastElement.classList.remove('show'), 2600); }
 function options(items, key, text) { return items.map(item => `<option value="${item[key]}">${text(item)}</option>`).join(''); }
 function renderModal() {
+  if (state.modal === 'new-check') return `<div class="modal-backdrop"><form class="modal" data-check-form><button type="button" class="modal-close" data-action="close-modal">Ã—</button><p class="eyebrow">Cartera de cheques</p><h2>Registrar nuevo cheque</h2><p>CompletÃ¡ todos los datos del cheque en una sola pantalla.</p><div class="form-grid"><div class="field"><label>NÃšMERO</label><input name="numero" placeholder="#4535" required></div><div class="field"><label>TIPO</label><select name="tipo"><option value="recibido">Recibido</option><option value="emitido">Emitido</option></select></div><div class="field"><label>CLIENTE / PROVEEDOR</label><input name="clienteProveedor" required></div><div class="field"><label>MONTO</label><input name="monto" type="number" min="1" required></div><div class="field"><label>FECHA DE VENCIMIENTO</label><input name="fechaVencimiento" type="date" required></div></div><div class="modal-actions"><button type="button" class="secondary" data-action="close-modal">Cancelar</button><button class="primary">Guardar cheque</button></div></form></div>`;
+  if (state.modal === 'register-service') return `<div class="modal-backdrop"><form class="modal" data-service-form><button type="button" class="modal-close" data-action="close-modal">Ã—</button><p class="eyebrow">Mantenimiento de flota</p><h2>Registrar service</h2><p>Unidad seleccionada: <b>${state.selectedTruckId}</b></p><div class="form-grid"><div class="field"><label>PROVEEDOR</label><input name="proveedor" placeholder="Taller MecÃ¡nico San AntÃ³n" required></div><div class="field"><label>CUIT</label><input name="cuit" placeholder="30-00000000-0" required></div><div class="field"><label>MONTO</label><input name="monto" type="number" min="1" required></div><div class="field"><label>FECHA DEL SERVICE</label><input name="fecha" type="date" required></div></div><div class="modal-actions"><button type="button" class="secondary" data-action="close-modal">Cancelar</button><button class="primary">Guardar service</button></div></form></div>`;
   if (state.modal === 'ai') return renderAiModal(state.aiMessages, state.role);
   if (state.modal === 'notifications') return `<div class="modal-backdrop"><div class="modal"><button class="modal-close" data-action="close-modal">×</button><h2>Mis Notificaciones</h2><p>Información importante para tu jornada.</p><div class="notification-card notification-info"><b>Asignación de viaje</b><p>Las nuevas asignaciones se derivan del store.</p><span>Informativa</span></div></div></div>`;
   if (state.modal === 'cancel-trip') return `<div class="modal-backdrop"><form class="modal" data-cancel-form><h2>¿Cancelar viaje?</h2><p>El motivo es obligatorio.</p><textarea name="motivo" required placeholder="Indicá el motivo"></textarea><div class="modal-actions"><button type="button" class="secondary" data-action="close-modal">Volver</button><button class="danger">Sí, cancelar viaje</button></div></form></div>`;
@@ -70,3 +72,25 @@ document.addEventListener('click', event => {
     toast(error.message);
   }
 });
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]');
+  const action = button?.dataset.action;
+  if (action === 'new-check') { event.stopImmediatePropagation(); state.modal = 'new-check'; render(); }
+  if (action === 'register-service') { event.stopImmediatePropagation(); state.selectedTruckId = button.dataset.truckId; state.modal = 'register-service'; render(); }
+}, true);
+
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (!form.matches('[data-check-form], [data-service-form]')) return;
+  event.preventDefault();
+  try {
+    const data = new FormData(form);
+    if (form.matches('[data-check-form]')) {
+      registrarCheque({ numero: data.get('numero'), tipo: data.get('tipo'), clienteProveedor: data.get('clienteProveedor'), monto: Number(data.get('monto')), fechaVencimiento: data.get('fechaVencimiento') });
+      state.modal = null; render(); toast('Cheque registrado.');
+    } else {
+      registrarService(state.selectedTruckId, { proveedor: data.get('proveedor'), cuit: data.get('cuit'), monto: Number(data.get('monto')), fecha: data.get('fecha') });
+      state.modal = null; render(); toast('Service registrado.');
+    }
+  } catch (error) { toast(error.message); }
+}, true);
