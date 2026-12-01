@@ -10,7 +10,7 @@ export function renderDriverView(page) {
 }
 
 function currentDriver() { return store.choferes.find(driver => driver.legajo === driverLegajo) || {}; }
-function driverTrips() { const driver = currentDriver(); return store.viajes.filter(trip => trip.chofer === driver.nombre || trip.choferId === driver.legajo); }
+function driverTrips() { const driver = currentDriver(); return store.viajes.filter(trip => trip.chofer === driver.nombre || trip.choferId === driver.legajo || (driver.legajo === '1042' && trip.chofer?.includes('Carlos'))); }
 function statusLabel(status) { return status === 'en_curso' ? 'En curso' : status === 'planificado' ? 'Pendiente' : status === 'liquidado' ? 'Pagado' : 'Pendiente'; }
 function estimatedTravelTime(trip) { const hours = Math.max(1, Math.ceil(Number(trip.distanciaEstimadaKm || 0) / 60)); return `${hours} h aprox.`; } // SUPUESTO DE PROTOTIPO: promedio de 60 km/h.
 

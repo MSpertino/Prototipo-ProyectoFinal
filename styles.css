@@ -80,3 +80,4 @@ body.driver-mode .mobile-logout{display:none}
 .admin-mode .top-actions>.admin-profile{display:none!important}.top-profile{z-index:20}.top-profile .profile-menu{display:block}.top-profile .profile-menu.is-hidden{display:none!important}
 .modal-backdrop{background:rgba(7,16,29,.97);z-index:100}.icon-btn[data-action="notifications"]{font-size:0}.icon-btn[data-action="notifications"]::before{content:'\1F514';font-size:19px;line-height:1}.top-profile-trigger{pointer-events:auto}
 .top-profile-chevron{display:none!important}.icon-btn[data-action="notifications"]{position:relative}.notification-dot{position:absolute;right:6px;top:5px;width:8px;height:8px;border-radius:50%;background:#e53945;border:2px solid #fff}.icon-btn.has-pending{color:var(--red)}
+.modal-close{font-size:0!important;width:32px;height:32px;display:grid;place-items:center;border-radius:8px}.modal-close::before{content:'x';font-size:18px;line-height:1;color:var(--muted)}
