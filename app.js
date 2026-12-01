@@ -1,6 +1,6 @@
 import { renderAdminView } from './roles/administrador/index.js';
 import { renderDriverView } from './roles/chofer/index.js';
-import { renderAiModal } from './modulos/ia/index.js';
+import { answerAi, renderAiModal } from './modulos/ia/index.js';
 import { addViaje, cancelarViaje, cargarComprobante, calcularRentabilidadProyectada, consumoEstimado, finalizarViaje, findCamion, findViaje, iniciarViaje, registrarCheque, registrarCobroFactura, registrarPagoLiquidacion, registrarService, confirmarCheque, store, validarComprobante } from './data/store.js';
 
 const app = document.querySelector('#app');
@@ -117,3 +117,20 @@ document.addEventListener('click', event => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'new-check' || action === 'register-service') setTimeout(cleanEntryModal, 0);
 });
+document.addEventListener('submit', event => {
+  const form = event.target.closest('[data-ai-form]');
+  if (!form) return;
+  event.preventDefault();
+  const query = new FormData(form).get('query');
+  state.aiMessages.push({ from: 'user', text: query });
+  state.aiMessages.push({ from: 'ai', text: answerAi(query) });
+  render();
+});
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-action="ai-checks"]');
+  if (!button) return;
+  event.stopImmediatePropagation();
+  state.modal = null;
+  state.page = 'checks';
+  render();
+}, true);
