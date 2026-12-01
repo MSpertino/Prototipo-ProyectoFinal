@@ -12,8 +12,10 @@ function renderLogin() {
 }
 
 function adminNavigation() {
+  const extraItems = [['checks', 'Cartera de cheques'], ['settlements', 'Liquidaciones'], ['accounts', 'Cuentas corrientes']];
+  const extraNavigation = extraItems.map(([id, label]) => `<button class="${state.page === id ? 'active' : ''}" data-page="${id}">${label}</button>`).join('');
   const items = [['dashboard', 'Dashboard (KPIs / IEV)'], ['routes', 'Gestión de viajes'], ['alerts', 'Alertas'], ['fleet', 'Mantenimiento de Flota']];
-  return `<nav class="nav">${items.map(([id, label]) => `<button class="${state.page === id ? 'active' : ''}" data-page="${id}">${label}</button>`).join('')}</nav>`;
+  return `<nav class="nav">${items.map(([id, label]) => `<button class="${state.page === id ? 'active' : ''}" data-page="${id}">${label}</button>`).join('')}${extraNavigation}</nav>`;
 }
 
 function driverPageLabel() { return { 'driver-home': 'Mis viajes', 'driver-history': 'Historial', 'driver-profile': 'Perfil' }[state.page] || 'Mis viajes'; }
