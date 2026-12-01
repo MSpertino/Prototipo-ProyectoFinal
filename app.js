@@ -94,3 +94,24 @@ document.addEventListener('submit', event => {
     }
   } catch (error) { toast(error.message); }
 }, true);
+function cleanEntryModal() {
+  const modal = document.querySelector('.modal-backdrop:last-child');
+  if (!modal) return;
+  const close = modal.querySelector('.modal-close');
+  if (close) close.textContent = '×';
+  const form = modal.querySelector('[data-check-form], [data-service-form]');
+  if (!form) return;
+  const labels = [...form.querySelectorAll('.field label')];
+  if (form.matches('[data-check-form]')) {
+    labels[0].textContent = 'NUMERO';
+    labels[1].textContent = 'TIPO';
+    form.querySelector('p:not(.eyebrow)')?.replaceChildren(document.createTextNode('Completa todos los datos del cheque en una sola pantalla.'));
+  } else {
+    const provider = form.querySelector('[name="proveedor"]');
+    if (provider) provider.placeholder = 'Taller Mecanico San Anton';
+  }
+}
+document.addEventListener('click', event => {
+  const action = event.target.closest('[data-action]')?.dataset.action;
+  if (action === 'new-check' || action === 'register-service') setTimeout(cleanEntryModal, 0);
+});
