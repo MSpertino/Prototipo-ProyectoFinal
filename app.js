@@ -1,7 +1,7 @@
 import { renderAdminView } from './roles/administrador/index.js';
 import { renderDriverView } from './roles/chofer/index.js';
 import { answerAi, renderAiModal } from './modulos/ia/index.js';
-import { addViaje, cancelarViaje, cargarComprobante, calcularRentabilidadProyectada, consumoEstimado, finalizarViaje, findCamion, findViaje, iniciarViaje, registrarCheque, registrarCobroFactura, registrarPagoLiquidacion, registrarService, confirmarCheque, store, validarComprobante } from './data/store.js';
+import { addViaje, cancelarViaje, cargarComprobante, calcularRentabilidadProyectada, consumoEstimado, finalizarViaje, findCamion, findViaje, iniciarViaje, registrarCheque, registrarCobroFactura, registrarPagoLiquidacion, registrarService, confirmarCheque, reiniciarDemo, store, validarComprobante } from './data/store.js';
 
 const app = document.querySelector('#app');
 const toastElement = document.querySelector('#toast');
@@ -135,6 +135,8 @@ document.addEventListener('click', event => {
   render();
 }, true);
 function mountProfileMenu() { const top = document.querySelector('.top-actions'); if (!top || top.querySelector('.top-profile')) return; const admin = document.body.classList.contains('admin-mode'); top.insertAdjacentHTML('beforeend', `<div class="top-profile"><button class="top-profile-trigger" data-action="profile-toggle"><span class="top-profile-avatar">${admin ? 'JP' : 'CG'}</span><span><b>${admin ? 'Juan Pablo Zampa' : 'Carlos Gómez'}</b><small>${admin ? 'Admin' : 'Chofer'}</small></span><span class="top-profile-chevron">⌄</span></button><div class="profile-menu is-hidden"><div class="profile-menu-user"><b>${admin ? 'Juan Pablo Zampa' : 'Carlos Gómez'}</b><small>${admin ? 'Responsable de Logística y Operaciones' : 'Chofer'}</small></div><button data-action="logout">Cerrar sesión</button></div></div>`); }
-new MutationObserver(() => { mountProfileMenu(); mountNotificationBadge(); }).observe(document.querySelector('#app'), { childList: true });
+new MutationObserver(() => { mountProfileMenu(); mountNotificationBadge(); mountResetDemo(); }).observe(document.querySelector('#app'), { childList: true });
 document.addEventListener('click', event => { const toggle = event.target.closest('[data-action="profile-toggle"]'); if (toggle) { event.preventDefault(); event.stopImmediatePropagation(); toggle.nextElementSibling.classList.toggle('is-hidden'); } }, true);
 function mountNotificationBadge() { const button = document.querySelector('.icon-btn[data-action="notifications"]'); if (!button) return; const pending = store.notificaciones.some(item => !item.leida); button.classList.toggle('has-pending', pending); if (pending && !button.querySelector('.notification-dot')) button.insertAdjacentHTML('beforeend', '<span class="notification-dot"></span>'); if (!pending) button.querySelector('.notification-dot')?.remove(); }
+function mountResetDemo() { if (!document.body.classList.contains('admin-mode')) return; const menu = document.querySelector('.profile-menu'); if (menu && !menu.querySelector('[data-action="reset-demo"]')) menu.insertAdjacentHTML('beforeend', '<button class="reset-demo-button" data-action="reset-demo">Reiniciar demo</button>'); }
+document.addEventListener('click', event => { const button = event.target.closest('[data-action="reset-demo"]'); if (!button) return; event.preventDefault(); event.stopImmediatePropagation(); reiniciarDemo(); state.modal = null; state.aiMessages = []; button.closest('.profile-menu')?.classList.add('is-hidden'); render(); toast('Demo reiniciada.'); }, true);

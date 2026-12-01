@@ -39,4 +39,16 @@ Abrir [http://localhost:5173](http://localhost:5173). No abrir `index.html` con 
 4. Cerrar sesión desde el menú del perfil.
 5. Ingresar como Chofer y consultar Viajes, Historial, Perfil y Notificaciones.
 
+Desde el perfil del Administrador también se puede usar **Reiniciar demo** para volver al dataset inicial sin recargar la página. Los datos se guardan únicamente en memoria y se pierden al recargar.
+
+## Guion completo de 5 minutos
+
+1. Ingresar como Administrador con `juan.zampa@jpzampa.com` y `jpzampa2026`.
+2. Revisar el dashboard, la alerta de IEV y la campanita de notificaciones.
+3. Crear un viaje desde Gestión de viajes, completarlo y verificar la estimación inteligente.
+4. Iniciar el viaje, cargar un comprobante con OCR simulado y finalizarlo para mostrar el IEV.
+5. Registrar el pago de la liquidación y consultar Cartera de cheques, Cuentas corrientes y Mantenimiento.
+6. Cerrar sesión desde el perfil e ingresar como Chofer con legajo `1042`.
+7. Consultar Viajes, Historial, Perfil y Notificaciones en modo solo lectura.
+
 La fuente principal de requisitos es `docs/documentacion.pdf`; las referencias visuales están en `docs/prototipo-administrador.pdf` y `docs/prototipo-chofer.pdf`.
