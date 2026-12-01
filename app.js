@@ -1,7 +1,7 @@
 import { renderAdminView } from './roles/administrador/index.js';
 import { renderDriverView } from './roles/chofer/index.js';
 import { renderAiModal } from './modulos/ia/index.js';
-import { addViaje, cancelarViaje, cargarComprobante, calcularRentabilidadProyectada, consumoEstimado, finalizarViaje, findCamion, findViaje, iniciarViaje, store, validarComprobante } from './data/store.js';
+import { addViaje, cancelarViaje, cargarComprobante, calcularRentabilidadProyectada, consumoEstimado, finalizarViaje, findCamion, findViaje, iniciarViaje, registrarCheque, registrarCobroFactura, registrarPagoLiquidacion, confirmarCheque, store, validarComprobante } from './data/store.js';
 
 const app = document.querySelector('#app');
 const toastElement = document.querySelector('#toast');
@@ -28,3 +28,12 @@ document.addEventListener('input', event => { const form = event.target.closest(
 document.addEventListener('submit', event => { try { const form = event.target; if (form.matches('[data-login-form]')) { event.preventDefault(); const data = new FormData(form); const identity = String(data.get('identity')).trim(); if (data.get('password') !== 'jpzampa2026' || (!identity.includes('@') && !/^\d+$/.test(identity))) { form.querySelector('[data-login-error]').textContent = 'Credenciales inválidas.'; return; } state.role = identity.includes('@') ? 'admin' : 'driver'; state.authenticated = true; state.page = state.role === 'admin' ? 'dashboard' : 'driver-home'; render(); } if (form.matches('[data-trip-form]')) { event.preventDefault(); const d = new FormData(form); addViaje({ ruta: `${d.get('origen')} → ${d.get('destino')}`, camion: d.get('camion'), chofer: d.get('chofer'), cliente: d.get('cliente'), tarifa: Number(d.get('tarifa')), distancia: Number(d.get('distancia')), fecha: d.get('fecha') }); state.modal = null; render(); toast('Viaje guardado y notificación creada.'); } if (form.matches('[data-cancel-form]')) { event.preventDefault(); cancelarViaje(state.selectedTripId, String(new FormData(form).get('motivo'))); state.modal = null; render(); toast('Viaje cancelado.'); } if (form.matches('[data-receipt-form]')) { event.preventDefault(); const d = new FormData(form); cargarComprobante({ viajeId: state.selectedTripId, proveedor: d.get('proveedor'), cuit: d.get('cuit'), tipo: d.get('tipo'), monto: Number(d.get('monto')), estado: 'validado', ocr: true }); state.modal = null; render(); toast('Comprobante validado por OCR.'); } if (form.matches('[data-manual-receipt-form]')) { event.preventDefault(); validarComprobante(state.receiptId); state.modal = null; render(); toast('Comprobante corregido y validado.'); } if (form.matches('[data-finalize-form]')) { event.preventDefault(); const d = new FormData(form); finalizarViaje(state.selectedTripId, { combustible: Number(d.get('combustible')), distanciaReal: Number(d.get('distanciaReal')), finalizadoEn: d.get('finalizadoEn') }); state.modal = null; render(); toast('Viaje finalizado y liquidación pendiente.'); } } catch (error) { toast(error.message); } });
 function money(value) { return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value); }
 render();
+document.addEventListener('click', event => {
+  const action = event.target.closest('[data-action]')?.dataset.action;
+  try {
+    if (action === 'new-check') { const numero = prompt('Número de cheque'); const monto = Number(prompt('Monto')); const vencimiento = prompt('Fecha de vencimiento (AAAA-MM-DD)'); if (numero && monto > 0 && vencimiento) { registrarCheque({ numero, tipo: 'recibido', clienteProveedor: 'ACA Timbúes', monto, fechaVencimiento: vencimiento }); render(); toast('Cheque registrado.'); } }
+    if (action === 'manage-check') { const numero = event.target.dataset.checkId; const next = prompt('Escribí cobrado o pagado'); if (next === 'cobrado' || next === 'pagado') { confirmarCheque(numero, next); render(); toast('Cheque actualizado.'); } }
+    if (action === 'pay-settlement') { registrarPagoLiquidacion(event.target.dataset.settlementId); render(); toast('Pago registrado.'); }
+    if (action === 'collect-invoice') { registrarCobroFactura(event.target.dataset.invoiceId); render(); toast('Cobro registrado.'); }
+  } catch (error) { toast(error.message); }
+});
