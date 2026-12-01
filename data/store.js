@@ -39,7 +39,7 @@ const seed = {
     { id: 'L-091', viajeId: 'V-091', chofer: 'Lucas Ramírez', monto: 148760, estado: 'pagada' },
   ],
   services: [],
-  notificaciones: [],
+  notificaciones: [{ id: 'N-102', tipo: 'asignacion_viaje', viajeId: 'V-102', chofer: 'Carlos Gómez', leida: false }],
 };
 
 export const store = structuredClone(seed);
