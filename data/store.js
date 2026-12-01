@@ -38,6 +38,7 @@ const seed = {
     { id: 'L-095', viajeId: 'V-095', chofer: 'Martín Pérez', monto: 128926, estado: 'pagada' },
     { id: 'L-091', viajeId: 'V-091', chofer: 'Lucas Ramírez', monto: 148760, estado: 'pagada' },
   ],
+  services: [],
   notificaciones: [],
 };
 
@@ -67,7 +68,7 @@ export function registrarPagoLiquidacion(id) { const liquidacion = store.liquida
 export function registrarCheque(datos) { const cheque = { ...datos, estado: 'en_cartera' }; store.cheques.push(cheque); return cheque; }
 export function confirmarCheque(numero, estado = 'cobrado') { const cheque = store.cheques.find(c => c.numero === numero); if (!cheque || !['cobrado', 'pagado'].includes(estado)) throw new Error('Estado de cheque inválido.'); cheque.estado = estado; return cheque; }
 export function rechazarCheque(numero, motivo) { const cheque = store.cheques.find(c => c.numero === numero); if (!cheque || !motivo?.trim()) throw new Error('El motivo de rechazo es obligatorio.'); cheque.estado = 'rechazado'; cheque.motivoRechazo = motivo; return cheque; }
-export function registrarService(patente, datos) { const camion = findCamion(patente); if (!camion) throw new Error('Camión inexistente.'); camion.kmUltimoService = camion.kmActual; if (datos.kmActual != null) camion.kmUltimoService = Number(datos.kmActual); camion.fechaUltimoService = datos.fecha || new Date().toISOString().slice(0, 10); return camion; }
+export function registrarService(patente, datos) { const camion = findCamion(patente); if (!camion) throw new Error('Camión inexistente.'); const proveedor = ensureProveedor(datos.proveedor, datos.cuit); store.services ??= []; store.comprobantes ??= []; const service = { id: `S-${store.services.length + 1}`, camion: patente, proveedor: datos.proveedor, cuit: datos.cuit, monto: Number(datos.monto), fecha: datos.fecha || new Date().toISOString().slice(0, 10), km: camion.kmActual }; store.services.push(service); store.comprobantes.push({ id: `C-${store.comprobantes.length + 1}`, estado: 'validado', tipo: 'factura_recibida', fecha: service.fecha, monto: service.monto, proveedorId: proveedor.id, camion: patente }); camion.kmUltimoService = camion.kmActual; if (datos.kmActual != null) camion.kmUltimoService = Number(datos.kmActual); camion.fechaUltimoService = service.fecha; return service; }
 export function registrarCobroFactura(id) { const factura = store.facturas.find(f => f.id === id); if (!factura) throw new Error('Factura inexistente.'); factura.estado = 'cobrada'; return factura; }
 export function reiniciarDemo() { for (const key of Object.keys(seed)) store[key] = structuredClone(seed[key]); return store; }
 export function alertas() { const limite = new Date(Date.now() + 7 * 86400000); return [...store.viajes.filter(v => v.iev != null && v.iev < 40).map(v => ({ nivel: 'Urgente', tipo: 'iev', viajeId: v.id })), ...store.comprobantes.filter(c => c.estado === 'rechazado').map(c => ({ nivel: 'Urgente', tipo: 'comprobante', comprobanteId: c.id })), ...store.cheques.filter(c => c.estado === 'en_cartera' && new Date(`${c.fechaVencimiento}T23:59:59`) <= limite).map(c => ({ nivel: 'Urgente', tipo: 'cheque', numero: c.numero })), ...store.camiones.filter(serviceProximo).map(c => ({ nivel: 'Preventiva', tipo: 'service', patente: c.patente }))]; }

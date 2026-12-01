@@ -1,7 +1,7 @@
 import { renderAdminView } from './roles/administrador/index.js';
 import { renderDriverView } from './roles/chofer/index.js';
 import { renderAiModal } from './modulos/ia/index.js';
-import { addViaje, cancelarViaje, cargarComprobante, calcularRentabilidadProyectada, consumoEstimado, finalizarViaje, findCamion, findViaje, iniciarViaje, registrarCheque, registrarCobroFactura, registrarPagoLiquidacion, confirmarCheque, store, validarComprobante } from './data/store.js';
+import { addViaje, cancelarViaje, cargarComprobante, calcularRentabilidadProyectada, consumoEstimado, finalizarViaje, findCamion, findViaje, iniciarViaje, registrarCheque, registrarCobroFactura, registrarPagoLiquidacion, registrarService, confirmarCheque, store, validarComprobante } from './data/store.js';
 
 const app = document.querySelector('#app');
 const toastElement = document.querySelector('#toast');
@@ -36,4 +36,37 @@ document.addEventListener('click', event => {
     if (action === 'pay-settlement') { registrarPagoLiquidacion(event.target.dataset.settlementId); render(); toast('Pago registrado.'); }
     if (action === 'collect-invoice') { registrarCobroFactura(event.target.dataset.invoiceId); render(); toast('Cobro registrado.'); }
   } catch (error) { toast(error.message); }
+});
+document.addEventListener('click', event => {
+  const action = event.target.closest('[data-action]')?.dataset.action;
+  if (action !== 'register-service' && action !== 'service-history') return;
+  try {
+    const truck = event.target.closest('[data-action]')?.dataset.truckId;
+    if (action === 'register-service') { const proveedor = prompt('Proveedor del service'); const cuit = prompt('CUIT'); const monto = Number(prompt('Monto')); if (proveedor && cuit && monto > 0) { registrarService(truck, { proveedor, cuit, monto }); render(); toast('Service registrado.'); } }
+    if (action === 'service-history') { const items = (store.services || []).filter(service => service.camion === truck); alert(items.length ? items.map(service => `${service.fecha} · ${service.proveedor} · ${money(service.monto)}`).join('\n') : 'No hay services registrados para este camión.'); }
+  } catch (error) { toast(error.message); }
+});
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-action]');
+  const action = button?.dataset.action;
+  if (action !== 'register-service' && action !== 'service-history') return;
+  try {
+    const truck = button.dataset.truckId;
+    if (action === 'register-service') {
+      const proveedor = prompt('Proveedor del service');
+      const cuit = prompt('CUIT del proveedor');
+      const monto = Number(prompt('Monto del service'));
+      const fecha = prompt('Fecha (AAAA-MM-DD)') || undefined;
+      if (proveedor && cuit && monto > 0) {
+        registrarService(truck, { proveedor, cuit, monto, fecha });
+        render();
+        toast('Service registrado.');
+      }
+      return;
+    }
+    const history = (store.services || []).filter(service => service.camion === truck);
+    alert(history.length ? history.map(service => `${service.fecha} · ${service.proveedor} · ${money(service.monto)}`).join('\\n') : 'No hay services registrados para este camión.');
+  } catch (error) {
+    toast(error.message);
+  }
 });
