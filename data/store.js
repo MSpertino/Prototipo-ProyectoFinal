@@ -42,6 +42,25 @@ const seed = {
   notificaciones: [{ id: 'N-102', tipo: 'asignacion_viaje', viajeId: 'V-102', chofer: 'Carlos Gómez', leida: false }],
 };
 
+seed.viajes.push(
+  { id: 'V-087', numero: '087', origen: 'Rosario', destino: 'San Lorenzo', ruta: 'Rosario -> San Lorenzo', chofer: 'Martín Pérez', camion: 'EF456GH', cliente: 'Bunge Argentina', tarifaAcordada: 680000, distanciaEstimadaKm: 52, consumoEstimado: 17.68, consumoReal: 18.1, distanciaReal: 53, estado: 'finalizado', fecha: '2026-11-08', iev: 96, rentabilidad: 280000, liquidacionEstado: 'pendiente', montoLiquidado: 112397, comprobanteIds: [] },
+  { id: 'V-082', numero: '082', origen: 'Timbúes', destino: 'Rosario', ruta: 'Timbúes -> Rosario', chofer: 'Esteban Silva', camion: 'IJ789KL', cliente: 'ACA Timbúes', tarifaAcordada: 590000, distanciaEstimadaKm: 65, consumoEstimado: 20.15, consumoReal: 21, distanciaReal: 66, estado: 'finalizado', fecha: '2026-11-04', iev: 95, rentabilidad: 240000, liquidacionEstado: 'pagada', montoLiquidado: 97603, comprobanteIds: [] },
+  { id: 'V-077', numero: '077', origen: 'Rosario', destino: 'Timbúes', ruta: 'Rosario -> Timbúes', chofer: 'Carlos Gómez', camion: 'AB123CD', cliente: 'ACA Timbúes', tarifaAcordada: 830000, distanciaEstimadaKm: 65, estado: 'planificado', fecha: '2026-12-02', comprobanteIds: [] },
+);
+seed.comprobantes.push(
+  { id: 'C-098-1', viajeId: 'V-098', estado: 'validado', tipo: 'ticket_gasoil', fecha: '2026-11-20', monto: 68500, proveedorId: 'PROV-1' },
+  { id: 'C-095-1', viajeId: 'V-095', estado: 'validado', tipo: 'factura_recibida', fecha: '2026-11-18', monto: 72000, proveedorId: 'PROV-1' },
+  { id: 'C-091-1', viajeId: 'V-091', estado: 'validado', tipo: 'peaje', fecha: '2026-11-12', monto: 18500, proveedorId: 'PROV-1' },
+);
+seed.facturas.push(
+  { id: 'F-087', cliente: 'Bunge Argentina', viajeId: 'V-087', monto: 680000, fechaVencimiento: '2026-12-08', estado: 'pendiente' },
+  { id: 'F-082', cliente: 'ACA Timbúes', viajeId: 'V-082', monto: 590000, fechaVencimiento: '2026-11-28', estado: 'cobrada' },
+);
+seed.liquidaciones.push(
+  { id: 'L-087', viajeId: 'V-087', chofer: 'Martín Pérez', monto: 112397, estado: 'pendiente' },
+  { id: 'L-082', viajeId: 'V-082', chofer: 'Esteban Silva', monto: 97603, estado: 'pagada' },
+);
+
 export const store = structuredClone(seed);
 
 export function consumoEstimado(viaje) { const camion = findCamion(viaje.camion); return Number((viaje.distanciaEstimadaKm * camion.consumoPromedioLtsKm).toFixed(2)); }
