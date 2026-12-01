@@ -1,4 +1,4 @@
-import { alertas, formatMoney, kmRestantes, store } from '../../data/store.js';
+import { alertas, formatFecha, formatKm, formatMoney, kmRestantes, store } from '../../data/store.js';
 
 export function renderAdminAiCard() { return `<section class="ai-card admin-ai-card"><div class="ai-card-top"><div class="ai-badge">✦</div><div><p class="eyebrow">Análisis operativo</p><h2>IA JP Zampa para Administración</h2></div><span class="ai-status">En línea</span></div><p>Consultá alertas, viajes, flota, cheques e indicadores.</p><div class="ai-quick-actions"><button data-action="ai-open">Analizar alertas</button><button data-action="ai-open">Revisar flota</button></div></section>`; }
 

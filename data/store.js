@@ -71,7 +71,22 @@ seed.services.push(
   { id: 'S-2', camion: 'EF456GH', proveedor: 'Taller Mecánico San Antón', cuit: '30-00000000-1', monto: 220000, fecha: '2026-08-22', km: 335000 },
 );
 
+const isoDate = (offset) => { const date = new Date(); date.setDate(date.getDate() + offset); return date.toISOString().slice(0, 10); };
+const normalizeSeedDates = () => {
+  const tripOffsets = { 'V-104': -1, 'V-103': 0, 'V-102': 0, 'V-098': -10, 'V-095': -15, 'V-091': -20, 'V-087': -25, 'V-082': -30, 'V-077': 1, 'V-074': -35, 'V-069': -42, 'V-064': -49, 'V-110': 0 };
+  seed.viajes.forEach(viaje => { if (tripOffsets[viaje.id] != null) viaje.fecha = isoDate(tripOffsets[viaje.id]); });
+  seed.cheques.forEach((cheque, index) => { cheque.fechaVencimiento = isoDate(index === 0 ? 2 : index === 1 ? 20 : index === 2 ? 45 : 70); });
+  seed.facturas.forEach(factura => { factura.fechaVencimiento = factura.id === 'F-095' ? isoDate(-5) : factura.id === 'F-082' ? isoDate(-2) : isoDate(20); });
+  seed.comprobantes.forEach(comprobante => { const viaje = seed.viajes.find(item => item.id === comprobante.viajeId); comprobante.fecha = viaje?.fecha || isoDate(-1); });
+  seed.services.forEach((service, index) => { service.fecha = isoDate(-(60 + index * 35)); });
+};
+normalizeSeedDates();
+seed.viajes.forEach(viaje => { viaje.ruta = viaje.ruta.replaceAll('->', '→'); });
+
 export const store = structuredClone(seed);
+
+export function formatFecha(value) { if (!value) return 'Fecha no disponible'; const date = new Date(`${String(value).slice(0, 10)}T12:00:00`); return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('es-AR').format(date); }
+export function formatKm(value) { return `${Math.abs(Number(value) || 0).toLocaleString('es-AR')} km`; }
 
 export function consumoEstimado(viaje) { const camion = findCamion(viaje.camion); return Number((viaje.distanciaEstimadaKm * camion.consumoPromedioLtsKm).toFixed(2)); }
 export function calcularIev(consumoReal, consumoEst, distanciaReal, distanciaEst) { const consumo = Math.max(0, (consumoReal - consumoEst) / consumoEst * 50); const distancia = Math.max(0, (distanciaReal - distanciaEst) / distanciaEst * 50); return Math.max(0, Math.min(100, Math.round(100 - consumo - distancia))); }
@@ -99,7 +114,7 @@ export function confirmarCheque(numero, estado = 'cobrado') { const cheque = sto
 export function rechazarCheque(numero, motivo) { const cheque = store.cheques.find(c => c.numero === numero); if (!cheque || !motivo?.trim()) throw new Error('El motivo de rechazo es obligatorio.'); cheque.estado = 'rechazado'; cheque.motivoRechazo = motivo; return cheque; }
 export function registrarService(patente, datos) { const camion = findCamion(patente); if (!camion) throw new Error('Camión inexistente.'); const proveedor = ensureProveedor(datos.proveedor, datos.cuit); store.services ??= []; store.comprobantes ??= []; const service = { id: `S-${store.services.length + 1}`, camion: patente, proveedor: datos.proveedor, cuit: datos.cuit, monto: Number(datos.monto), fecha: datos.fecha || new Date().toISOString().slice(0, 10), km: camion.kmActual }; store.services.push(service); store.comprobantes.push({ id: `C-${store.comprobantes.length + 1}`, estado: 'validado', tipo: 'factura_recibida', fecha: service.fecha, monto: service.monto, proveedorId: proveedor.id, camion: patente }); camion.kmUltimoService = camion.kmActual; if (datos.kmActual != null) camion.kmUltimoService = Number(datos.kmActual); camion.fechaUltimoService = service.fecha; return service; }
 export function registrarCobroFactura(id) { const factura = store.facturas.find(f => f.id === id); if (!factura) throw new Error('Factura inexistente.'); factura.estado = 'cobrada'; return factura; }
-export function reiniciarDemo() { for (const key of Object.keys(seed)) store[key] = structuredClone(seed[key]); return store; }
+export function reiniciarDemo() { normalizeSeedDates(); seed.viajes.forEach(viaje => { viaje.ruta = viaje.ruta.replaceAll('->', '→'); }); for (const key of Object.keys(seed)) store[key] = structuredClone(seed[key]); return store; }
 export function alertas() { const limite = new Date(Date.now() + 7 * 86400000); return [...store.viajes.filter(v => v.iev != null && v.iev < 40).map(v => ({ nivel: 'Urgente', tipo: 'iev', viajeId: v.id })), ...store.comprobantes.filter(c => c.estado === 'rechazado').map(c => ({ nivel: 'Urgente', tipo: 'comprobante', comprobanteId: c.id })), ...store.cheques.filter(c => c.estado === 'en_cartera' && new Date(`${c.fechaVencimiento}T23:59:59`) <= limite).map(c => ({ nivel: 'Urgente', tipo: 'cheque', numero: c.numero })), ...store.camiones.filter(serviceProximo).map(c => ({ nivel: 'Preventiva', tipo: 'service', patente: c.patente })), ...store.notificaciones.filter(n => !n.leida && n.tipo === 'asignacion_viaje').map(n => ({ nivel: 'Informativa', tipo: 'asignacion', viajeId: n.viajeId, chofer: n.chofer }))]; }
 function ensureProveedor(nombre, cuit) { let proveedor = store.proveedores.find(p => p.cuit === cuit); if (!proveedor) { proveedor = { id: `PROV-${store.proveedores.length + 1}`, nombre, cuit }; store.proveedores.push(proveedor); } return proveedor; }
 export function formatMoney(value = 0) { return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(value); }
