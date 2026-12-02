@@ -1,3 +1,4 @@
+import './demo-fixes.js';
 import { renderAdminView } from './roles/administrador/index.js';
 import { renderDriverView, setHistoryPeriod } from './roles/chofer/index.js';
 import { answerAi, renderAiModal } from './modulos/ia/index.js';

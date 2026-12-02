@@ -51,6 +51,8 @@ body.driver-mode .mobile-logout{display:none}
 .profile-menu-user small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
 .profile-menu button{display:block;width:calc(100% - 32px);margin:14px 16px;background:var(--red-2);color:var(--red);font-size:12px;font-weight:700;padding:12px;border-radius:8px;white-space:nowrap}
 .profile-menu button:hover{background:var(--red-2)}
+.trips-table [data-action="trip-result"].iev-ok,[data-action="trip-result"].iev-ok{background:var(--teal-2)!important;color:var(--teal)!important}
+.trips-table [data-action="trip-result"].iev-critical,[data-action="trip-result"].iev-critical{background:var(--red-2)!important;color:var(--red)!important}
 .admin-mode .admin-ai-fab{display:grid!important;place-items:center;position:fixed;right:46px;bottom:40px;width:57px;height:57px;border-radius:50%;background:#3d82ee;color:#fff;font-size:25px;box-shadow:0 7px 15px #3d82ee55;z-index:6}
 .ai-fab{display:grid;place-items:center;position:fixed;right:22px;bottom:82px;width:50px;height:50px;border-radius:50%;background:#3d82ee;color:#fff;font-size:22px;box-shadow:0 7px 15px #3d82ee55;z-index:6}
 .trips-table td{vertical-align:middle}.table-secondary{display:block;color:var(--muted);font-size:10px;margin-top:4px}.table-action{background:var(--red-2);color:var(--red);border-radius:6px;padding:7px 11px;font-size:10px;font-weight:700}.table-action:hover{background:#f9dadd}

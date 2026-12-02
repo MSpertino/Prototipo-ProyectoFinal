@@ -59,6 +59,7 @@ seed.facturas.push(
 seed.liquidaciones.push(
   { id: 'L-087', viajeId: 'V-087', chofer: 'Martín Pérez', monto: 112397, estado: 'pendiente' },
   { id: 'L-082', viajeId: 'V-082', chofer: 'Esteban Silva', monto: 97603, estado: 'pagada' },
+  { id: 'L-064', viajeId: 'V-064', chofer: 'Carlos Gómez', monto: 114050, estado: 'pagada' },
 );
 seed.viajes.push(
   { id: 'V-074', numero: '074', origen: 'Rosario', destino: 'Timbúes', ruta: 'Rosario -> Timbúes', chofer: 'Carlos Gómez', camion: 'AB123CD', cliente: 'ACA Timbúes', tarifaAcordada: 810000, distanciaEstimadaKm: 65, consumoEstimado: 20.8, consumoReal: 21.2, distanciaReal: 66, estado: 'finalizado', fecha: '2026-10-30', iev: 96, rentabilidad: 285000, liquidacionEstado: 'pagada', montoLiquidado: 133884, comprobanteIds: [] },
@@ -87,6 +88,8 @@ export const store = structuredClone(seed);
 
 export function formatFecha(value) { if (!value) return 'Fecha no disponible'; const date = new Date(`${String(value).slice(0, 10)}T12:00:00`); return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('es-AR').format(date); }
 export function formatKm(value) { return `${Math.abs(Number(value) || 0).toLocaleString('es-AR')} km`; }
+export function displayTripId(value) { const number = String(value || '').replace(/^V-/, '').replace(/^#/, ''); return number ? `#${number}` : value; }
+export function calendarDaysUntil(value, today = new Date()) { const target = new Date(`${String(value).slice(0, 10)}T00:00:00`); const base = new Date(today); base.setHours(0, 0, 0, 0); return Math.round((target - base) / 86400000); }
 
 export function consumoEstimado(viaje) { const camion = findCamion(viaje.camion); return Number((viaje.distanciaEstimadaKm * camion.consumoPromedioLtsKm).toFixed(2)); }
 export function calcularIev(consumoReal, consumoEst, distanciaReal, distanciaEst) { const consumo = Math.max(0, (consumoReal - consumoEst) / consumoEst * 50); const distancia = Math.max(0, (distanciaReal - distanciaEst) / distanciaEst * 50); return Math.max(0, Math.min(100, Math.round(100 - consumo - distancia))); }
